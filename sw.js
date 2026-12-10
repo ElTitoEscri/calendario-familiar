@@ -1,7 +1,7 @@
 // Service worker: guarda una copia de la app para que abra rápido y sin cobertura.
 // Estrategia "primero red, si falla usar la copia guardada".
 // Si cambias archivos y no ves los cambios en el móvil, sube el número de versión.
-const CACHE = "calendario-familiar-v3";
+const CACHE = "calendario-familiar-v4";
 const ARCHIVOS = [
   "./", "./index.html", "./css/styles.css",
   "./js/config.js", "./js/store.js", "./js/app.js",
