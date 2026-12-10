@@ -162,6 +162,14 @@ main { max-width: 1000px; margin: 0 auto; padding: 12px 12px 100px; }
 }
 .fc .fc-button:disabled { opacity: 0.5; background: var(--tarjeta); color: var(--texto); }
 .fc .fc-daygrid-day { cursor: pointer; }
+/* Fila de días fija debajo de la cabecera de la app al hacer scroll */
+#calendario .fc .fc-scrollgrid-section-header.fc-scrollgrid-section-sticky > * {
+  position: sticky;
+  top: var(--alto-cabecera, 0px);
+  z-index: 5;
+  background: var(--tarjeta);
+}
+#calendario .fc .fc-col-header-cell { padding: 4px 0; font-size: 0.85rem; }
 .fc .fc-event { border-radius: 6px; padding: 1px 4px; font-size: 0.8rem; cursor: pointer; }
 /* Eventos que no bloquean: borde discontinuo y fondo suave */
 .fc .fc-event.no-bloquea { border-style: dashed; border-width: 2px; }

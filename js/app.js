@@ -142,6 +142,15 @@
     arrancarApp();
   }
 
+  // Guarda la altura de la cabecera de la app en una variable CSS, para que
+  // la fila de días del calendario se quede pegada justo debajo de ella
+  const cabecera = document.querySelector(".cabecera");
+  function medirCabecera() {
+    document.documentElement.style.setProperty("--alto-cabecera", cabecera.offsetHeight + "px");
+  }
+  if (window.ResizeObserver) new ResizeObserver(medirCabecera).observe(cabecera);
+  window.addEventListener("resize", medirCabecera);
+
   function arrancarApp() {
     $("#pantalla-inicio").hidden = true;
     $("#app").hidden = false;
@@ -170,7 +179,7 @@
       );
     }
     // FullCalendar necesita recalcular el tamaño cuando pasa de oculto a visible
-    setTimeout(() => calendario && calendario.updateSize(), 0);
+    setTimeout(() => { medirCabecera(); if (calendario) calendario.updateSize(); }, 0);
   }
 
   function refrescar() {
@@ -242,6 +251,11 @@
       eventDisplay: "block",
       displayEventEnd: true,
       nowIndicator: true,
+      // La fila con los días se queda fija arriba al hacer scroll
+      stickyHeaderDates: true,
+      views: {
+        timeGridWeek: { dayHeaderFormat: { weekday: "short", day: "numeric" } }
+      },
       slotMinTime: "07:00:00",
       allDayText: "Día",
       noEventsContent: "No hay eventos",
