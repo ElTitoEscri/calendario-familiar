@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Calendario Familiar</title>
+
+  <!-- PWA: permite instalarla en el móvil como una app -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Calendario">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" href="icons/icon-192.png">
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ============ PANTALLA DE CARGA / LOGIN / ELEGIR QUIÉN ERES ============ -->
+  <div id="pantalla-inicio" class="pantalla-inicio">
+    <div class="tarjeta-inicio">
+      <img src="icons/icon-192.png" alt="" class="logo-inicio">
+      <h1>Calendario Familiar</h1>
+
+      <div id="inicio-cargando"><p class="texto-suave">Cargando…</p></div>
+
+      <div id="inicio-login" hidden>
+        <p class="texto-suave">Entra con tu cuenta de Google para ver los planes de la familia.</p>
+        <button id="btn-login" class="btn btn-principal btn-grande">Entrar con Google</button>
+        <p id="login-error" class="texto-error" hidden></p>
+      </div>
+
+      <div id="inicio-sin-permiso" hidden>
+        <p>La cuenta <strong id="cuenta-sin-permiso"></strong> no tiene acceso a este calendario.</p>
+        <p class="texto-suave">Pídele a David que añada tu correo.</p>
+        <button id="btn-salir-sin-permiso" class="btn">Usar otra cuenta</button>
+      </div>
+
+      <div id="inicio-elegir" hidden>
+        <p>¿Quién eres?</p>
+        <div id="lista-miembros" class="lista-miembros"></div>
+        <div class="botones-inicio">
+          <button id="btn-volver" class="btn">Volver</button>
+          <button id="btn-cerrar-sesion" class="btn">Cerrar sesión</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ APP ============ -->
+  <div id="app" hidden>
+    <header class="cabecera">
+      <div class="cabecera-fila">
+        <h1 class="titulo-app">Calendario Familiar</h1>
+        <button id="btn-yo" class="chip-yo" title="Cambiar de usuario">
+          <span class="punto" id="yo-punto"></span><span id="yo-nombre"></span>
+        </button>
+      </div>
+      <nav class="pestanas">
+        <button class="pestana activa" data-vista="calendario">Calendario</button>
+        <button class="pestana" data-vista="disponibilidad">Disponibilidad</button>
+      </nav>
+    </header>
+
+    <div id="aviso-demo" class="aviso" hidden>
+      Modo demo: los eventos solo se guardan en este navegador. Configura Firebase para compartirlos (ver README).
+    </div>
+
+    <main>
+      <!-- Vista calendario -->
+      <section id="vista-calendario" class="vista">
+        <div id="filtros" class="filtros"></div>
+        <div id="calendario"></div>
+      </section>
+
+      <!-- Vista disponibilidad -->
+      <section id="vista-disponibilidad" class="vista" hidden>
+        <div class="disp-controles">
+          <label class="interruptor">
+            <input type="checkbox" id="solo-finde"> Solo fines de semana
+          </label>
+          <label class="interruptor">
+            <input type="checkbox" id="solo-libres"> Solo días con todos libres
+          </label>
+        </div>
+        <div class="disp-leyenda" id="disp-leyenda"></div>
+        <div id="lista-disponibilidad" class="lista-disponibilidad"></div>
+      </section>
+    </main>
+
+    <button id="btn-nuevo" class="fab" aria-label="Añadir evento">+</button>
+  </div>
+
+  <!-- ============ FORMULARIO DE EVENTO ============ -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-fondo" data-cerrar></div>
+    <form id="form-evento" class="modal-caja" autocomplete="off">
+      <div class="modal-cabecera">
+        <h2 id="modal-titulo">Nuevo evento</h2>
+        <button type="button" class="btn-cerrar" data-cerrar aria-label="Cerrar">×</button>
+      </div>
+
+      <p id="modal-autor" class="texto-suave" hidden></p>
+
+      <label class="campo">
+        <span>Título</span>
+        <input type="text" id="f-titulo" required maxlength="80" placeholder="Ej: Cena con amigos">
+      </label>
+
+      <div class="tipo-evento">
+        <label class="opcion-tipo">
+          <input type="radio" name="tipo" value="personal" checked>
+          <span>Mío</span>
+        </label>
+        <label class="opcion-tipo">
+          <input type="radio" name="tipo" value="familiar">
+          <span>Plan familiar</span>
+        </label>
+      </div>
+
+      <div class="fila-campos">
+        <label class="campo">
+          <span>Desde</span>
+          <input type="date" id="f-fecha-inicio" required>
+        </label>
+        <label class="campo">
+          <span>Hasta</span>
+          <input type="date" id="f-fecha-fin">
+        </label>
+      </div>
+
+      <label class="interruptor">
+        <input type="checkbox" id="f-todo-dia" checked> Todo el día
+      </label>
+
+      <div class="fila-campos" id="campos-hora" hidden>
+        <label class="campo">
+          <span>Hora inicio</span>
+          <input type="time" id="f-hora-inicio">
+        </label>
+        <label class="campo">
+          <span>Hora fin</span>
+          <input type="time" id="f-hora-fin">
+        </label>
+      </div>
+
+      <label class="campo">
+        <span>Notas</span>
+        <textarea id="f-notas" rows="2" maxlength="500" placeholder="Opcional"></textarea>
+      </label>
+
+      <p id="form-error" class="texto-error" hidden></p>
+
+      <div class="modal-botones">
+        <button type="button" id="btn-borrar" class="btn btn-peligro" hidden>Borrar</button>
+        <span class="espaciador"></span>
+        <button type="button" class="btn" data-cerrar>Cancelar</button>
+        <button type="submit" id="btn-guardar" class="btn btn-principal">Guardar</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <!-- Librería de calendario -->
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.15/locales/es.global.min.js"></script>
+
+  <!-- Firebase (base de datos en tiempo real + login) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <!-- Código de la app -->
+  <script src="js/config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ⚠️ Pon aquí los correos de Google de cada miembro de la familia.
+    // Solo estas cuentas podrán ver y modificar el calendario.
+    function esFamilia() {
+      return request.auth != null && request.auth.token.email in [
+        "david.issacovitch1998@gmail.com",
+        "diegoescribano@gmail.com",
+        "alexandra.issacovitch@gmail.com",
+        "escribanodaniel03@gmail.com",
+        "Mariaescribano2001@gmail.com"
+      ];
+    }
+
+    // Quién es quién (cada cuenta elige su miembro)
+    match /usuarios/{uid} {
+      allow read: if esFamilia();
+      allow write: if esFamilia() && request.auth.uid == uid;
+    }
+
+    // Eventos: todos los ven; cada uno edita/borra los suyos.
+    // Los planes familiares los puede editar cualquiera.
+    match /eventos/{id} {
+      allow read: if esFamilia();
+      allow create: if esFamilia()
+        && request.resource.data.creadorUid == request.auth.uid
+        && request.resource.data.titulo is string
+        && request.resource.data.titulo.size() <= 80;
+      allow update: if esFamilia()
+        && (resource.data.familiar == true || resource.data.creadorUid == request.auth.uid)
+        && request.resource.data.creadorUid == resource.data.creadorUid
+        && request.resource.data.creadoPor == resource.data.creadoPor;
+      allow delete: if esFamilia()
+        && (resource.data.familiar == true || resource.data.creadorUid == request.auth.uid);
+    }
+  }
+}
