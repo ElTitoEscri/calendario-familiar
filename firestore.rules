@@ -6,11 +6,11 @@ service cloud.firestore {
     // Solo estas cuentas podrán ver y modificar el calendario.
     function esFamilia() {
       return request.auth != null && request.auth.token.email in [
-        "david.issacovitch1998@gmail.com",
-        "diegoescribano@gmail.com",
-        "alexandra.issacovitch@gmail.com",
-        "escribanodaniel03@gmail.com",
-        "Mariaescribano2001@gmail.com"
+        "correo-david@gmail.com",
+        "correo-papa@gmail.com",
+        "correo-mama@gmail.com",
+        "correo-hermano@gmail.com",
+        "correo-hermana@gmail.com"
       ];
     }
 

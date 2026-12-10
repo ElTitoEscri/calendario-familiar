@@ -2,9 +2,13 @@
 
 Una app para el móvil donde cada miembro de la familia apunta sus planes (cada uno con su color) y se ve de un vistazo qué días estáis todos libres para hacer algo juntos.
 
+**App:** https://eltitoescri.github.io/calendario-familiar/
+
 ## Qué hace
 
-- **Calendario** con vista de mes, semana o lista. Cada evento sale del color de quien lo añadió, y los planes familiares salen en verde azulado con una ★.
+- **Calendario** con vista de mes, semana o lista. Cada evento sale del color de quien lo añadió, y los planes familiares salen en verde azulado con una ★. Al bajar, la fila con los días se queda fija arriba.
+- **Colores aptos para daltonismo**: la paleta está elegida para que se distingan bien, y el texto se pone negro o blanco según lo claro que sea el color.
+- **Eventos que no ocupan**: con la casilla "No me ocupa", el evento sale en el calendario (con borde discontinuo) pero esa persona sigue apareciendo como disponible. Sirve, por ejemplo, para cuidar a los perros.
 - **Filtros por persona**: tocando los nombres de arriba se muestran u ocultan sus eventos.
 - **Disponibilidad**: los próximos 60 días con un punto por persona (relleno si está ocupado, hueco si está libre). Los días con todos libres salen en verde. Si tocas un día, propones un plan familiar para esa fecha.
 - **Permisos**: cada uno edita y borra lo suyo. Los planes familiares los puede editar cualquiera.
@@ -21,7 +25,7 @@ Una app para el móvil donde cada miembro de la familia apunta sus planes (cada 
 | `js/store.js` | Guarda y lee los eventos (Firebase o modo demo) |
 | `js/app.js` | La lógica: calendario, formulario y disponibilidad |
 | `sw.js` + `manifest.json` | Para poder instalarla en el móvil |
-| `firestore.rules` | Las reglas de seguridad de la base de datos |
+| `firestore.rules` | Plantilla de las reglas de seguridad (los correos reales solo se ponen en la consola de Firebase, no aquí, porque el repositorio es público) |
 
 ---
 
@@ -33,7 +37,7 @@ Haz doble clic en `index.html`. Se abre en el navegador en **modo demo**, donde 
 
 1. Entra en https://console.firebase.google.com con tu cuenta de Google y pulsa **Crear proyecto**. Ponle un nombre como `calendario-familiar`. Google Analytics no hace falta.
 2. **Base de datos**: en el menú, ve a *Compilación → Firestore Database → Crear base de datos*. Elige la ubicación `eur3 (europe-west)` y empieza en **modo de producción**.
-3. **Reglas**: en Firestore, abre la pestaña *Reglas* y pega el contenido de `firestore.rules`. **Cambia los correos de ejemplo por los correos de Gmail reales de cada uno** y pulsa *Publicar*.
+3. **Reglas**: en Firestore, abre la pestaña *Reglas* y pega el contenido de `firestore.rules`. **Cambia los correos de ejemplo por los correos de Gmail reales de cada uno, siempre en minúsculas**, y pulsa *Publicar*. Para añadir a alguien más adelante, basta con editar las reglas ahí: no hace falta tocar el código.
 4. **Login**: ve a *Compilación → Authentication → Comenzar → Google* y actívalo.
 5. **Conectar la app**: ve a *Configuración del proyecto* (el engranaje) → *Tus apps* → icono `</>` (Web). Registra la app y copia el objeto `firebaseConfig` que te da. Pega sus valores en `js/config.js`, en el apartado `firebase`.
 6. Cambia los nombres de `familia` en `js/config.js` si quieres poner nombres reales.
@@ -54,6 +58,11 @@ Haz doble clic en `index.html`. Se abre en el navegador en **modo demo**, donde 
 
 La primera vez, cada uno entra con su cuenta de Google y elige quién es.
 
-## Si cambias algo y no se actualiza en el móvil
+## Actualizar la app
 
-Sube la versión en `sw.js` (`calendario-familiar-v1` → `v2`), vuelve a publicar y cierra y abre la app.
+Sube los archivos cambiados a GitHub (*Add file → Upload files*). La app comprueba siempre si hay versión nueva, así que basta con cerrarla y volver a abrirla en el móvil. Cuando cambies muchos archivos, sube también la versión de `sw.js` (`calendario-familiar-v5` → `v6`) para que se borre la copia guardada antigua.
+
+## Problemas frecuentes
+
+- **"La cuenta … no tiene acceso"**: ese correo no está en las reglas de Firestore, o está escrito distinto (con mayúsculas o con otra cuenta). Añádelo en *Firestore → Reglas* y pulsa *Publicar*.
+- **Alguien eligió el nombre que no es**: que toque su nombre arriba a la derecha y elija el correcto.
