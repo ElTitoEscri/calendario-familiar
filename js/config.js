@@ -25,14 +25,17 @@ window.APP_CONFIG = {
   // id: identificador interno (sin espacios ni tildes, no lo cambies
   //     una vez haya eventos creados)
   // nombre: lo que se ve en la app
-  // color: color de sus eventos
+  // color: color de sus eventos (el texto se pone negro o blanco
+  //        automáticamente según lo claro que sea el color)
+  // Colores elegidos para que se distingan bien aunque se vean
+  // mal los colores (paleta pensada para daltonismo).
   // ----------------------------------------------------------
   familia: [
-    { id: "david", nombre: "David", color: "#2563eb" },
-    { id: "papa", nombre: "Papá", color: "#dc2626" },
-    { id: "mama", nombre: "Mamá", color: "#16a34a" },
-    { id: "daniel", nombre: "Daniel", color: "#9333ea" },
-    { id: "maria", nombre: "María", color: "#ea580c" }
+    { id: "david", nombre: "David", color: "#0072b2" },   // azul
+    { id: "papa", nombre: "Papá", color: "#f5d90a" },     // amarillo
+    { id: "mama", nombre: "Mamá", color: "#16a34a" },     // verde
+    { id: "daniel", nombre: "Daniel", color: "#e88ac0" }, // rosa claro
+    { id: "maria", nombre: "María", color: "#ea580c" }    // naranja
   ],
 
   // Color de los planes familiares (los que son de todos)

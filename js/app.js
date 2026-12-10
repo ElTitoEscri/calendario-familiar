@@ -45,6 +45,15 @@
     const m = miembro(ev.creadoPor);
     return m ? m.color : "#64748b";
   }
+  // Texto negro sobre colores claros (amarillo...) y blanco sobre oscuros
+  function colorTexto(hex) {
+    const n = parseInt(hex.replace("#", ""), 16);
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    const luminancia = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminancia > 0.6 ? "#1f2933" : "#ffffff";
+  }
+  // Un evento "no bloqueante" aparece en el calendario pero no te marca como ocupado
+  function bloquea(ev) { return !ev.familiar && ev.bloquea !== false; }
   function puedeEditar(ev) { return ev.familiar || ev.creadoPor === yo.miembroId; }
   function escapar(txt) {
     const div = document.createElement("div");
@@ -200,12 +209,15 @@
   function aEventoCalendario(ev) {
     const fin = finDe(ev);
     const color = colorDe(ev);
+    const noBloquea = !ev.familiar && ev.bloquea === false;
     const base = {
       id: ev.id,
       title: (ev.familiar ? "★ " : "") + ev.titulo,
-      backgroundColor: color,
+      // Los no bloqueantes se ven "huecos": fondo suave con el borde del color
+      backgroundColor: noBloquea ? color + "33" : color,
       borderColor: color,
-      textColor: "#ffffff"
+      textColor: noBloquea ? "#1f2933" : colorTexto(color),
+      classNames: noBloquea ? ["no-bloquea"] : []
     };
     if (ev.todoElDia || !ev.horaInicio) {
       // En FullCalendar el final de un evento de día completo es "exclusivo"
@@ -282,7 +294,7 @@
       const delDia = eventos.filter(ev => iso >= ev.fechaInicio && iso <= finDe(ev));
       const planes = delDia.filter(ev => ev.familiar);
       const personales = delDia.filter(ev => !ev.familiar);
-      const ocupados = new Set(personales.map(ev => ev.creadoPor));
+      const ocupados = new Set(personales.filter(bloquea).map(ev => ev.creadoPor));
       const todosLibres = ocupados.size === 0;
       if (soloLibres && !todosLibres) continue;
       algunDia = true;
@@ -301,8 +313,9 @@
       const detalles = personales.map(ev => {
         const m = miembro(ev.creadoPor);
         const h = textoHora(ev);
-        return `<span class="disp-item" style="--color:${colorDe(ev)}">
-                  <strong>${escapar(m ? m.nombre : "?")}</strong>: ${escapar(ev.titulo)}${h ? " (" + h + ")" : ""}
+        const libre = !bloquea(ev);
+        return `<span class="disp-item ${libre ? "no-bloquea" : ""}" style="--color:${colorDe(ev)}">
+                  <strong>${escapar(m ? m.nombre : "?")}</strong>: ${escapar(ev.titulo)}${h ? " (" + h + ")" : ""}${libre ? " · sigue disponible" : ""}
                 </span>`;
       }).join("");
 
@@ -345,6 +358,11 @@
   function actualizarCamposHora() {
     $("#campos-hora").hidden = $("#f-todo-dia").checked;
   }
+  // La opción "no me ocupa" solo tiene sentido en eventos personales
+  function actualizarOpcionBloquea() {
+    $("#opcion-bloquea").hidden = form.tipo.value === "familiar";
+  }
+  form.querySelectorAll("input[name=tipo]").forEach(r => r.addEventListener("change", actualizarOpcionBloquea));
   $("#f-todo-dia").addEventListener("change", actualizarCamposHora);
   $("#f-fecha-inicio").addEventListener("change", () => {
     const ini = $("#f-fecha-inicio").value;
@@ -369,6 +387,7 @@
       $("#f-hora-inicio").value = ev.horaInicio || "";
       $("#f-hora-fin").value = ev.horaFin || "";
       $("#f-notas").value = ev.notas || "";
+      $("#f-no-bloquea").checked = ev.bloquea === false;
       const autor = miembro(ev.creadoPor);
       $("#modal-autor").innerHTML = `<span class="punto" style="background:${autor ? autor.color : "#64748b"}"></span>
         Añadido por <strong>${escapar(autor ? autor.nombre : "?")}</strong>` +
@@ -391,6 +410,7 @@
       $("#modal-autor").innerHTML += "<br><em>Solo quien lo creó puede cambiarlo.</em>";
     }
     actualizarCamposHora();
+    actualizarOpcionBloquea();
     $("#modal").hidden = false;
     if (!ev) setTimeout(() => $("#f-titulo").focus(), 50);
   }
@@ -434,6 +454,7 @@
       fechaInicio,
       fechaFin,
       todoElDia: todoElDia,
+      bloquea: form.tipo.value === "familiar" ? true : !$("#f-no-bloquea").checked,
       horaInicio,
       horaFin,
       notas: $("#f-notas").value.trim()

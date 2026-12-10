@@ -146,7 +146,8 @@ main { max-width: 1000px; margin: 0 auto; padding: 12px 12px 100px; }
   padding: 12px;
 }
 .fc { --fc-border-color: var(--borde); --fc-today-bg-color: #ccfbf1; }
-.fc .fc-toolbar-title { font-size: 1.2rem; text-transform: capitalize; }
+.fc .fc-toolbar-title { font-size: 1.2rem; }
+.fc .fc-toolbar-title::first-letter { text-transform: uppercase; }
 .fc .fc-button {
   background: var(--tarjeta);
   color: var(--texto);
@@ -162,6 +163,8 @@ main { max-width: 1000px; margin: 0 auto; padding: 12px 12px 100px; }
 .fc .fc-button:disabled { opacity: 0.5; background: var(--tarjeta); color: var(--texto); }
 .fc .fc-daygrid-day { cursor: pointer; }
 .fc .fc-event { border-radius: 6px; padding: 1px 4px; font-size: 0.8rem; cursor: pointer; }
+/* Eventos que no bloquean: borde discontinuo y fondo suave */
+.fc .fc-event.no-bloquea { border-style: dashed; border-width: 2px; }
 .fc .fc-col-header-cell-cushion,
 .fc .fc-daygrid-day-number { color: var(--texto); text-decoration: none; text-transform: capitalize; }
 .fc .fc-list-day-cushion { text-transform: capitalize; }
@@ -216,6 +219,7 @@ main { max-width: 1000px; margin: 0 auto; padding: 12px 12px 100px; }
   color: var(--texto);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+.disp-item.no-bloquea { border-left-style: dashed; color: var(--texto-suave); font-style: italic; }
 .vacio-msg { text-align: center; padding: 30px 0; }
 
 /* ---------- Botón flotante "+" ---------- */
