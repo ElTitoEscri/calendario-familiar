@@ -1,7 +1,7 @@
 // Service worker: guarda una copia de la app para que abra rápido y sin cobertura.
 // Estrategia "primero red, si falla usar la copia guardada".
 // Si cambias archivos y no ves los cambios en el móvil, sube el número de versión.
-const CACHE = "calendario-familiar-v4";
+const CACHE = "calendario-familiar-v5";
 const ARCHIVOS = [
   "./", "./index.html", "./css/styles.css",
   "./js/config.js", "./js/store.js", "./js/app.js",
@@ -24,8 +24,11 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || !HOSTS_CACHEABLES.includes(url.host)) return;
+  // Los archivos propios se piden siempre comprobando con el servidor si hay
+  // versión nueva (sin esto, el navegador podía usar una copia de hasta 10 min).
+  const propio = url.host === self.location.host;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, propio ? { cache: "no-cache" } : undefined)
       .then(resp => {
         if (resp.ok) {
           const copia = resp.clone();
