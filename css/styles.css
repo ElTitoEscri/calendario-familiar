@@ -147,6 +147,9 @@ main { max-width: 1000px; margin: 0 auto; padding: 12px 12px 100px; }
 }
 .fc { --fc-border-color: var(--borde); --fc-today-bg-color: #ccfbf1; }
 .fc .fc-toolbar-title { font-size: 1.2rem; }
+@media (max-width: 700px) {
+  .fc .fc-footer-toolbar .fc-button { padding: 6px 9px; font-size: 0.9rem; }
+}
 .fc .fc-toolbar-title::first-letter { text-transform: uppercase; }
 .fc .fc-button {
   background: var(--tarjeta);
@@ -162,6 +165,27 @@ main { max-width: 1000px; margin: 0 auto; padding: 12px 12px 100px; }
 }
 .fc .fc-button:disabled { opacity: 0.5; background: var(--tarjeta); color: var(--texto); }
 .fc .fc-daygrid-day { cursor: pointer; }
+
+/* ---- Días pasados: fondo gris y todo más apagado ---- */
+.fc .fc-day-past { background: #eef1f4; }
+.fc .fc-day-past .fc-daygrid-day-number,
+.fc .fc-day-past .fc-col-header-cell-cushion { color: #9aa5b1; }
+.fc .fc-event-past { opacity: 0.45; }
+.fc .fc-list-day.fc-day-past, .fc .fc-list-event.fc-event-past { opacity: 0.5; }
+
+/* ---- Hoy: número dentro de un círculo y texto en el color de la app ---- */
+.fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number {
+  background: var(--principal);
+  color: #fff;
+  font-weight: 700;
+  border-radius: 999px;
+  min-width: 26px;
+  text-align: center;
+  margin: 3px;
+  padding: 2px 6px;
+}
+.fc .fc-col-header-cell.fc-day-today .fc-col-header-cell-cushion { color: var(--principal); font-weight: 800; }
+.fc .fc-daygrid-day-number, .fc .fc-col-header-cell-cushion { cursor: pointer; }
 /* Fila de días fija debajo de la cabecera de la app al hacer scroll */
 #calendario .fc-scrollgrid-section-header.fc-scrollgrid-section-sticky > * {
   position: sticky;
@@ -174,8 +198,13 @@ main { max-width: 1000px; margin: 0 auto; padding: 12px 12px 100px; }
 /* Eventos que no bloquean: borde discontinuo y fondo suave */
 .fc .fc-event.no-bloquea { border-style: dashed; border-width: 2px; }
 .fc .fc-col-header-cell-cushion,
-.fc .fc-daygrid-day-number { color: var(--texto); text-decoration: none; text-transform: capitalize; }
-.fc .fc-list-day-cushion { text-transform: capitalize; }
+.fc .fc-daygrid-day-number { color: var(--texto); text-decoration: none; }
+/* Solo la primera letra en mayúscula ("Martes, 29 de diciembre", no "29 De Diciembre") */
+.fc .fc-col-header-cell-cushion { display: inline-block; }
+.fc .fc-col-header-cell-cushion::first-letter,
+.fc .fc-list-day-text::first-letter,
+.fc .fc-list-day-side-text::first-letter { text-transform: uppercase; }
+.fc .fc-list-day-text, .fc .fc-list-day-side-text { display: inline-block; }
 
 /* ---------- Disponibilidad ---------- */
 .disp-controles { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 8px; }

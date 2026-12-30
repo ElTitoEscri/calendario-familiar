@@ -245,8 +245,11 @@
       initialView: "dayGridMonth",
       height: "auto",
       headerToolbar: { left: "title", right: "prev,next" },
-      footerToolbar: { left: "today", right: "dayGridMonth,timeGridWeek,listMonth" },
-      buttonText: { today: "Hoy", month: "Mes", week: "Semana", list: "Lista" },
+      footerToolbar: { left: "today", right: "dayGridMonth,timeGridWeek,timeGridDay,listMonth" },
+      buttonText: { today: "Hoy", month: "Mes", week: "Semana", day: "Día", list: "Lista" },
+      // Los números de día (mes) y las cabeceras (semana) llevan a la vista de ese día
+      navLinks: true,
+      navLinkDayClick: fecha => calendario.changeView("timeGridDay", fecha),
       dayMaxEvents: esMovil ? 2 : 4,
       eventDisplay: "block",
       displayEventEnd: true,
@@ -254,12 +257,22 @@
       // La fila con los días se queda fija arriba al hacer scroll
       stickyHeaderDates: true,
       views: {
-        timeGridWeek: { dayHeaderFormat: { weekday: "short", day: "numeric" } }
+        timeGridWeek: { dayHeaderFormat: { weekday: "short", day: "numeric" } },
+        timeGridDay: { dayHeaderFormat: { weekday: "long", day: "numeric", month: "long" } }
       },
       slotMinTime: "07:00:00",
       allDayText: "Día",
       noEventsContent: "No hay eventos",
-      dateClick: info => abrirFormulario(null, info.dateStr.slice(0, 10)),
+      dateClick: info => {
+        // En el mes, tocar un día abre ese día para ver sus planes
+        if (info.view.type === "dayGridMonth") {
+          calendario.changeView("timeGridDay", info.dateStr);
+          return;
+        }
+        // En semana/día, tocar un hueco crea un evento a esa hora
+        const hora = info.allDay ? null : info.dateStr.slice(11, 16);
+        abrirFormulario(null, info.dateStr.slice(0, 10), false, hora);
+      },
       eventClick: info => abrirFormulario(info.event.id)
     });
     calendario.render();
@@ -384,7 +397,7 @@
     if (!fin.value || fin.value < ini) fin.value = ini;
   });
 
-  function abrirFormulario(id, fecha, esFamiliar) {
+  function abrirFormulario(id, fecha, esFamiliar, hora) {
     form.reset();
     $("#form-error").hidden = true;
     eventoEditando = id ? eventos.find(e => e.id === id) : null;
@@ -413,7 +426,13 @@
       const f = fecha || hoyISO();
       $("#f-fecha-inicio").value = f;
       $("#f-fecha-fin").value = f;
-      $("#f-todo-dia").checked = true;
+      $("#f-todo-dia").checked = !hora;
+      if (hora) {
+        // Por defecto, una hora de duración
+        const h = Math.min(Number(hora.slice(0, 2)) + 1, 23);
+        $("#f-hora-inicio").value = hora;
+        $("#f-hora-fin").value = String(h).padStart(2, "0") + hora.slice(2);
+      }
       $("#modal-autor").hidden = true;
     }
 
@@ -437,7 +456,10 @@
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#modal").hidden) cerrarFormulario(); });
   $("#btn-nuevo").addEventListener("click", () => {
     const enDisponibilidad = !$("#vista-disponibilidad").hidden;
-    abrirFormulario(null, null, enDisponibilidad);
+    // Si estás viendo un día concreto, el evento nuevo se crea en ese día
+    const fecha = !enDisponibilidad && calendario && calendario.view.type === "timeGridDay"
+      ? aISO(calendario.getDate()) : null;
+    abrirFormulario(null, fecha, enDisponibilidad);
   });
 
   function errorFormulario(msg) {
