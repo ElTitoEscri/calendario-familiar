@@ -273,20 +273,51 @@
         const hora = info.allDay ? null : info.dateStr.slice(11, 16);
         abrirFormulario(null, info.dateStr.slice(0, 10), false, hora);
       },
-      eventClick: info => abrirFormulario(info.event.id)
+      eventClick: info => abrirFormulario(info.event.id),
+      // Se llama cada vez que cambia la vista o las fechas mostradas
+      datesSet: info => {
+        const st = history.state || {};
+        const nuevo = { pestana: pestanaActual, vista: info.view.type, fecha: aISO(calendario.getDate()), modal: false };
+        // Cambio de vista (p. ej. mes -> semana): entrada nueva en el historial.
+        // Moverse con las flechas dentro de la misma vista: solo se actualiza la actual.
+        if (st.vista && st.vista !== info.view.type) history.pushState(nuevo, "");
+        else history.replaceState(Object.assign({}, st, nuevo), "");
+      }
     });
     calendario.render();
   }
 
   // ---------------- PESTAÑAS ----------------
+  let pestanaActual = "calendario";
+  function mostrarPestana(vista) {
+    pestanaActual = vista;
+    document.querySelectorAll(".pestana").forEach(x => x.classList.toggle("activa", x.dataset.vista === vista));
+    $("#vista-calendario").hidden = vista !== "calendario";
+    $("#vista-disponibilidad").hidden = vista !== "disponibilidad";
+    if (vista === "calendario" && calendario) calendario.updateSize();
+  }
   document.querySelectorAll(".pestana").forEach(p => {
     p.addEventListener("click", () => {
-      document.querySelectorAll(".pestana").forEach(x => x.classList.toggle("activa", x === p));
-      const vista = p.dataset.vista;
-      $("#vista-calendario").hidden = vista !== "calendario";
-      $("#vista-disponibilidad").hidden = vista !== "disponibilidad";
-      if (vista === "calendario" && calendario) calendario.updateSize();
+      if (p.dataset.vista === pestanaActual) return;
+      mostrarPestana(p.dataset.vista);
+      // Nueva entrada en el historial: el botón "atrás" volverá a la pestaña anterior
+      history.pushState(Object.assign({}, history.state, { pestana: pestanaActual, modal: false }), "");
     });
+  });
+
+  // ---------------- BOTÓN "ATRÁS" DEL MÓVIL ----------------
+  // Cada cambio de pestaña, de vista (mes/semana/día/lista) o abrir el formulario
+  // se apunta en el historial del navegador. Al pulsar "atrás" se deshace el último
+  // paso en lugar de salir de la app.
+  window.addEventListener("popstate", e => {
+    const st = e.state;
+    if (!st) return;
+    if (!$("#modal").hidden && !st.modal) cerrarFormulario(true);
+    if (st.pestana && st.pestana !== pestanaActual) mostrarPestana(st.pestana);
+    if (calendario && st.vista) {
+      if (calendario.view.type !== st.vista) calendario.changeView(st.vista, st.fecha);
+      else if (st.fecha) calendario.gotoDate(st.fecha);
+    }
   });
 
   // ---------------- DISPONIBILIDAD ----------------
@@ -445,14 +476,19 @@
     actualizarCamposHora();
     actualizarOpcionBloquea();
     $("#modal").hidden = false;
+    // Así el botón "atrás" cierra el formulario en vez de salir
+    history.pushState(Object.assign({}, history.state, { modal: true }), "");
     if (!ev) setTimeout(() => $("#f-titulo").focus(), 50);
   }
 
-  function cerrarFormulario() {
+  function cerrarFormulario(desdeHistorial) {
+    if ($("#modal").hidden) return;
     $("#modal").hidden = true;
     eventoEditando = null;
+    // Si se cierra con un botón, quitamos también la entrada que añadió al abrirse
+    if (desdeHistorial !== true && history.state && history.state.modal) history.back();
   }
-  document.querySelectorAll("[data-cerrar]").forEach(el => el.addEventListener("click", cerrarFormulario));
+  document.querySelectorAll("[data-cerrar]").forEach(el => el.addEventListener("click", () => cerrarFormulario()));
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#modal").hidden) cerrarFormulario(); });
   $("#btn-nuevo").addEventListener("click", () => {
     const enDisponibilidad = !$("#vista-disponibilidad").hidden;
